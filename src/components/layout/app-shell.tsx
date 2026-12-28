@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { dismissWarning, useStore } from "@/lib/store/store";
+import { parseImport } from "@/lib/store/persistence";
+import { dismissWarning, update, useStore } from "@/lib/store/store";
 import { cn } from "@/lib/utils";
 import { NAV } from "./nav";
 
@@ -48,9 +49,25 @@ const Brand = () => (
   </Link>
 );
 
+/** Fills an empty profile from the local profile file, without overwriting anything. */
+function useLocalProfile(empty: boolean) {
+  useEffect(() => {
+    if (!empty) return;
+    void fetch("/api/profile")
+      .then((r) => r.text())
+      .then((text) => {
+        const result = parseImport(text);
+        if (result.ok && result.kind === "profile") update((d) => ({ ...d, settings: { ...d.settings, ...result.profile } }));
+      })
+      .catch(() => {});
+  }, [empty]);
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const state = useStore();
   const [open, setOpen] = useState(false);
+  const settings = state?.data.settings;
+  useLocalProfile(!!settings && !settings.currentCtc && !settings.targetMin);
 
   return (
     <div className="min-h-screen lg:flex">

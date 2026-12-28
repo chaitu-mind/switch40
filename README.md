@@ -19,7 +19,7 @@ npm run e2e        # browser tests (first: npx playwright install chromium)
 
 Stored in this browser's localStorage, per origin: `localhost` and a deployed URL do not share data. Export a JSON backup from Settings regularly; clearing site data erases it.
 
-Career details can be imported from a profile file (kept in the git-ignored `personal/` folder):
+Career details come from a profile file in the git-ignored `personal/` folder. `npm run dev` loads `personal/switch40-profile.json` automatically; elsewhere, import it in Settings. Optional keys: `targetMin`, `targetPreferred`, `targetStretch`, `prepStart`, `applyStart`.
 
 ```json
 { "kind": "switch40-profile", "version": 1,

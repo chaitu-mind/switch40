@@ -4,7 +4,7 @@
   "private": true,
   "description": "Prepare smarter. Interview stronger. Switch better.",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H localhost",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
