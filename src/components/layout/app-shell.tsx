@@ -49,25 +49,31 @@ const Brand = () => (
   </Link>
 );
 
-/** Fills an empty profile from the local profile file, without overwriting anything. */
-function useLocalProfile(empty: boolean) {
+const APPLIED_KEY = "switch40:profile-applied";
+
+/**
+ * Applies the local profile file when it is new or has been edited. Settings
+ * changed in the app are kept until the file itself changes.
+ */
+function useLocalProfile(ready: boolean) {
   useEffect(() => {
-    if (!empty) return;
+    if (!ready) return;
     void fetch("/api/profile")
       .then((r) => r.text())
       .then((text) => {
         const result = parseImport(text);
-        if (result.ok && result.kind === "profile") update((d) => ({ ...d, settings: { ...d.settings, ...result.profile } }));
+        if (!result.ok || result.kind !== "profile" || localStorage.getItem(APPLIED_KEY) === text) return;
+        update((d) => ({ ...d, settings: { ...d.settings, ...result.profile } }));
+        localStorage.setItem(APPLIED_KEY, text);
       })
       .catch(() => {});
-  }, [empty]);
+  }, [ready]);
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
   const state = useStore();
   const [open, setOpen] = useState(false);
-  const settings = state?.data.settings;
-  useLocalProfile(!!settings && !settings.currentCtc && !settings.targetMin);
+  useLocalProfile(!!state && !state.readOnly);
 
   return (
     <div className="min-h-screen lg:flex">
